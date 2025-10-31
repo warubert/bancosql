@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
+      PGDATA: /data/postgres
+    volumes:
+      - ./.docker/postgres:/data/postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - fullcycle
+
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: william.rubert@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: ${DB_PASSWORD:-admin}
+    volumes:
+      - ./.docker/pgadmin:/var/lib/pgadmin
+    ports:
+      - "8001:80"
+    depends_on:
+      - db
+    networks:
+      - fullcycle
+
+networks:
+  fullcycle:
+    driver: bridge
